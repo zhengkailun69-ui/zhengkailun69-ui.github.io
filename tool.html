@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>Tesla Fleet 工具</title></head><body>
+<h2>Tesla Fleet API 工具（中国区）</h2>
+<p>Client ID: 4fc502c5-f0a6-41a3-b221-1c6184cdc2a0</p>
+<label>Client Secret: <input id="secret" type="password" size="40"></label><br><br>
+<label>授权回调完整地址或 code: <input id="code" size="80"></label><br><br>
+<button onclick="partner()">1. 伙伴注册</button>
+<button onclick="exchange()">2. 换令牌</button>
+<button onclick="refresh()">3. 刷新令牌（用下方 refresh_token）</button><br><br>
+<label>refresh_token: <input id="rt" size="80"></label>
+<pre id="out"></pre>
+<script>
+const CID="4fc502c5-f0a6-41a3-b221-1c6184cdc2a0";
+const TOKEN="https://auth.tesla.cn/oauth2/v3/token";
+const API="https://fleet-api.prd.cn.vn.cloud.tesla.cn";
+const out=document.getElementById("out");
+function show(t){out.textContent=t;}
+async function postForm(url,fields){const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(fields)});const t=await r.text();return {status:r.status,text:t};}
+async function partner(){try{const s=document.getElementById("secret").value.trim();const a=await postForm(TOKEN,{grant_type:"client_credentials",client_id:CID,client_secret:s,scope:"openid vehicle_device_data vehicle_location vehicle_cmds vehicle_charging_cmds",audience:API});show("partner token: "+a.status+"\n"+a.text);if(a.status!==200)return;const tok=JSON.parse(a.text).access_token;const r=await fetch(API+"/api/1/partner_accounts",{method:"POST",headers:{"Authorization":"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({domain:"zhengkailun69-ui.github.io"})});show("partner register: "+r.status+"\n"+await r.text());}catch(e){show("ERROR: "+e);}}
+async function exchange(){try{const s=document.getElementById("secret").value.trim();let c=document.getElementById("code").value.trim();try{const u=new URL(c);c=u.searchParams.get("code")||c;}catch(e){}const a=await postForm(TOKEN,{grant_type:"authorization_code",client_id:CID,client_secret:s,code:c,redirect_uri:"https://zhengkailun69-ui.github.io/callback.html",audience:API});show("exchange: "+a.status+"\n"+a.text);}catch(e){show("ERROR: "+e);}}
+async function refresh(){try{const s=document.getElementById("secret").value.trim();const rt=document.getElementById("rt").value.trim();const a=await postForm(TOKEN,{grant_type:"refresh_token",client_id:CID,client_secret:s,refresh_token:rt});show("refresh: "+a.status+"\n"+a.text);}catch(e){show("ERROR: "+e);}}
+</script></body></html>
