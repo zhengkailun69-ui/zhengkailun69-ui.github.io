@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Tesla OAuth Callback</title></head>
+<body>
+<p>授权回调已收到。请复制下面框里的完整地址，尽快发给 Muse（授权码一次性、有效期短）：</p>
+<textarea id="u" rows="4" cols="80" readonly></textarea>
+<p><button onclick="navigator.clipboard.writeText(document.getElementById('u').value)">复制地址</button></p>
+<script>document.getElementById('u').value = location.href;</script>
+</body>
+</html>
